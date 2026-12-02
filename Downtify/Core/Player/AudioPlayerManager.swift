@@ -476,7 +476,7 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
                 if let (data, _) = try? await URLSession.shared.data(for: request),
                    let uiImage = UIImage(data: data) {
                     if self.currentTrack?.id == trackId {
-                        let artwork = MPMediaItemArtwork(boundsSize: uiImage.size) { _ in uiImage }
+                        let artwork = Self.makeMediaItemArtwork(from: uiImage)
                         var updatedInfo = info
                         updatedInfo[MPMediaItemPropertyArtwork] = artwork
                         updatedInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = self.currentTime
@@ -485,6 +485,12 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
                 }
             }
         }
+    }
+
+    /// Creates `MPMediaItemArtwork` from a `nonisolated` context so MediaPlayer's
+    /// background queue can invoke `requestHandler` without Swift 6 `@MainActor` traps.
+    nonisolated private static func makeMediaItemArtwork(from image: UIImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
 
     private func updateNowPlayingElapsedTime() {
