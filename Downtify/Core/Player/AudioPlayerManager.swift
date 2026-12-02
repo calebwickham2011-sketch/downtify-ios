@@ -248,6 +248,11 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
             return
         }
 
+        guard NetworkMonitor.shared.isConnected else {
+            state = .error("Offline — only downloaded songs can be played")
+            return
+        }
+
         guard let streamURL = api.streamUrl(trackId: track.id),
               let token = KeychainSessionStore.shared.session?.token else {
             state = .error("No stream URL or session")

@@ -25,7 +25,7 @@ public struct Artist: Identifiable, Equatable, Hashable, Sendable {
     }
 }
 
-public struct Playlist: Identifiable, Equatable, Hashable, Sendable {
+public struct Playlist: Identifiable, Codable, Equatable, Hashable, Sendable {
     public var id: String { name }
     public let name: String
     public let liked: Bool

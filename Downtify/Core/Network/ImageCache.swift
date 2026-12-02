@@ -1,20 +1,47 @@
+import CryptoKit
 import SwiftUI
 
 public final class ArtworkCache: @unchecked Sendable {
     public static let shared = ArtworkCache()
     private let cache = NSCache<NSURL, UIImage>()
+    private let diskDirectory: URL
+    private let ioQueue = DispatchQueue(label: "com.downtify.artworkcache", qos: .utility)
     
     private init() {
         cache.countLimit = 200
         cache.totalCostLimit = 100 * 1024 * 1024 // 100MB
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+        diskDirectory = caches.appendingPathComponent("ArtworkCache", isDirectory: true)
+        try? FileManager.default.createDirectory(at: diskDirectory, withIntermediateDirectories: true)
+    }
+
+    private func diskUrl(for url: URL) -> URL {
+        let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
+        let hex = digest.map { String(format: "%02x", $0) }.joined()
+        return diskDirectory.appendingPathComponent("\(hex).img")
     }
     
     public func image(for url: URL) -> UIImage? {
-        cache.object(forKey: url as NSURL)
+        if let mem = cache.object(forKey: url as NSURL) {
+            return mem
+        }
+        let fileUrl = diskUrl(for: url)
+        if let data = try? Data(contentsOf: fileUrl),
+           let diskImage = UIImage(data: data) {
+            cache.setObject(diskImage, forKey: url as NSURL)
+            return diskImage
+        }
+        return nil
     }
     
     public func set(_ image: UIImage, for url: URL) {
         cache.setObject(image, forKey: url as NSURL)
+        let fileUrl = diskUrl(for: url)
+        ioQueue.async {
+            if let data = image.jpegData(compressionQuality: 0.85) ?? image.pngData() {
+                try? data.write(to: fileUrl, options: .atomic)
+            }
+        }
     }
 }
 
@@ -73,6 +100,7 @@ public struct AuthenticatedArtworkImage: View {
             self.uiImage = cached
             return
         }
+        guard NetworkMonitor.shared.isConnected else { return }
         guard !isLoading else { return }
         isLoading = true
         

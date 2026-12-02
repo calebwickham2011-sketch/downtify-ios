@@ -1,5 +1,33 @@
 import Foundation
+import Network
 import SwiftUI
+
+/// Monitors device network connectivity (Wi-Fi / Cellular) using `NWPathMonitor`.
+@MainActor
+public final class NetworkMonitor: ObservableObject {
+    public static let shared = NetworkMonitor()
+
+    @Published public private(set) var isConnected: Bool = true
+    private let monitor = NWPathMonitor()
+    private let queue = DispatchQueue(label: "com.downtify.networkmonitor")
+
+    private init() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            let satisfied = (path.status == .satisfied)
+            Task { @MainActor [weak self] in
+                self?.isConnected = satisfied
+            }
+        }
+        monitor.start(queue: queue)
+    }
+}
+
+private struct CachedLibrarySnapshot: Codable {
+    let tracks: [Track]
+    let playlists: [Playlist]
+    let likedTrackIds: [String]
+    let lastSyncDate: Date?
+}
 
 @MainActor
 public class LibraryService: ObservableObject {
@@ -17,8 +45,16 @@ public class LibraryService: ObservableObject {
     
     private let api = DowntifyAPI.shared
     private let liveUpdates = LiveUpdatesClient.shared
+    private let cacheUrl: URL = {
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+        try? FileManager.default.createDirectory(at: appSupport, withIntermediateDirectories: true)
+        return appSupport.appendingPathComponent("downtify_library_cache.json")
+    }()
     
     public init() {
+        loadFromDiskCache()
+
         // Register WebSocket live updates triggers
         liveUpdates.onLibraryChanged = { [weak self] in
             Task { @MainActor [weak self] in
@@ -42,6 +78,10 @@ public class LibraryService: ObservableObject {
     
     public func refreshLibrary() async {
         guard !isLoading else { return }
+        guard NetworkMonitor.shared.isConnected else {
+            // Offline: keep cached library data intact
+            return
+        }
         isLoading = true
         errorMessage = nil
         
@@ -59,10 +99,41 @@ public class LibraryService: ObservableObject {
             self.likedTrackIds = Set(likesResult)
             self.lastSyncDate = Date()
             self.isLoading = false
+            saveToDiskCache()
         } catch {
             self.isLoading = false
             self.errorMessage = error.localizedDescription
             print("LibraryService refresh error: \(error)")
+        }
+    }
+
+    // MARK: - Disk Cache
+
+    private func loadFromDiskCache() {
+        guard let data = try? Data(contentsOf: cacheUrl),
+              let snapshot = try? JSONDecoder().decode(CachedLibrarySnapshot.self, from: data) else {
+            return
+        }
+        self.tracks = snapshot.tracks
+        self.albums = LibraryGrouping.albums(from: snapshot.tracks)
+        self.artists = LibraryGrouping.artists(from: snapshot.tracks)
+        self.playlists = snapshot.playlists
+        self.likedTrackIds = Set(snapshot.likedTrackIds)
+        self.lastSyncDate = snapshot.lastSyncDate
+    }
+
+    private func saveToDiskCache() {
+        let snapshot = CachedLibrarySnapshot(
+            tracks: tracks,
+            playlists: playlists,
+            likedTrackIds: Array(likedTrackIds),
+            lastSyncDate: lastSyncDate
+        )
+        let url = cacheUrl
+        Task.detached(priority: .utility) {
+            if let data = try? JSONEncoder().encode(snapshot) {
+                try? data.write(to: url, options: .atomic)
+            }
         }
     }
     
