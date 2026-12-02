@@ -196,6 +196,9 @@ public struct PlaylistDetailView: View {
             }
         }
         .listStyle(.plain)
+        .safeAreaInset(edge: .bottom) {
+            Color.clear.frame(height: 84)
+        }
         .background(DowntifyColor.backgroundDark.ignoresSafeArea())
         .navigationTitle(playlist.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -206,7 +209,7 @@ public struct PlaylistDetailView: View {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundColor(DowntifyColor.primary)
-                        .frame(width: 36, height: 36, alignment: .leading)
+                        .frame(width: 36, height: 36, alignment: .center)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

@@ -116,68 +116,95 @@ public struct AlbumDetailView: View {
 
             // Track rows
             ForEach(Array(tracks.enumerated()), id: \.element.id) { idx, track in
-                Button {
-                    AudioPlayerManager.shared.play(queue: tracks, startingAt: idx, context: "Playing from album")
-                } label: {
-                    HStack(spacing: 14) {
-                        // Track number / playing indicator
-                        if player.currentTrack?.id == track.id && player.state == .playing {
-                            Image(systemName: "waveform")
-                                .font(.system(size: 16))
-                                .foregroundColor(DowntifyColor.primary)
-                                .frame(width: 24)
-                        } else {
-                            Text("\(track.trackNumber > 0 ? track.trackNumber : idx + 1)")
-                                .font(DowntifyFont.caption)
-                                .foregroundColor(DowntifyColor.textTertiary)
-                                .frame(width: 24, alignment: .center)
-                        }
+                HStack(spacing: 12) {
+                    Button {
+                        AudioPlayerManager.shared.play(queue: tracks, startingAt: idx, context: "Playing from album")
+                    } label: {
+                        HStack(spacing: 14) {
+                            // Track number / playing indicator
+                            if player.currentTrack?.id == track.id && player.state == .playing {
+                                Image(systemName: "waveform")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(DowntifyColor.primary)
+                                    .frame(width: 24)
+                            } else {
+                                Text("\(track.trackNumber > 0 ? track.trackNumber : idx + 1)")
+                                    .font(DowntifyFont.caption)
+                                    .foregroundColor(DowntifyColor.textTertiary)
+                                    .frame(width: 24, alignment: .center)
+                            }
 
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(track.displayTitle)
-                                .font(DowntifyFont.cardTitle)
-                                .foregroundColor(
-                                    player.currentTrack?.id == track.id
-                                        ? DowntifyColor.primary
-                                        : DowntifyColor.textPrimary
-                                )
-                                .lineLimit(1)
-                            
-                            HStack(spacing: 6) {
-                                // Offline downloaded / downloading badge
-                                if downloadManager.isDownloaded(trackId: track.id) {
-                                    Image(systemName: "arrow.down.circle.fill")
-                                        .font(.system(size: 11))
-                                        .foregroundColor(DowntifyColor.primary)
-                                } else if downloadManager.isDownloading(trackId: track.id) {
-                                    let prog = downloadManager.progress(for: track.id)
-                                    HStack(spacing: 3) {
-                                        ProgressView()
-                                            .scaleEffect(0.6)
-                                        Text("\(Int(prog * 100))%")
-                                            .font(.system(size: 10, design: .monospaced))
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(track.displayTitle)
+                                    .font(DowntifyFont.cardTitle)
+                                    .foregroundColor(
+                                        player.currentTrack?.id == track.id
+                                            ? DowntifyColor.primary
+                                            : DowntifyColor.textPrimary
+                                    )
+                                    .lineLimit(1)
+                                
+                                HStack(spacing: 6) {
+                                    // Offline downloaded / downloading badge
+                                    if downloadManager.isDownloaded(trackId: track.id) {
+                                        Image(systemName: "arrow.down.circle.fill")
+                                            .font(.system(size: 11))
                                             .foregroundColor(DowntifyColor.primary)
+                                    } else if downloadManager.isDownloading(trackId: track.id) {
+                                        let prog = downloadManager.progress(for: track.id)
+                                        HStack(spacing: 3) {
+                                            ProgressView()
+                                                .scaleEffect(0.6)
+                                            Text("\(Int(prog * 100))%")
+                                                .font(.system(size: 10, design: .monospaced))
+                                                .foregroundColor(DowntifyColor.primary)
+                                        }
+                                    }
+                                    
+                                    if track.displayArtist != album.artist {
+                                        Text(track.displayArtist)
+                                            .font(DowntifyFont.caption)
+                                            .foregroundColor(DowntifyColor.textSecondary)
+                                            .lineLimit(1)
                                     }
                                 }
-                                
-                                if track.displayArtist != album.artist {
-                                    Text(track.displayArtist)
-                                        .font(DowntifyFont.caption)
-                                        .foregroundColor(DowntifyColor.textSecondary)
-                                        .lineLimit(1)
-                                }
+                            }
+
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    Menu {
+                        if downloadManager.isDownloaded(trackId: track.id) {
+                            Button(role: .destructive) {
+                                downloadManager.removeDownload(trackId: track.id)
+                            } label: {
+                                Label("Remove from Downloads", systemImage: "trash")
+                            }
+                        } else if downloadManager.isDownloading(trackId: track.id) {
+                            Label("Downloading...", systemImage: "arrow.down.circle")
+                        } else {
+                            Button {
+                                downloadManager.downloadTrack(track: track)
+                            } label: {
+                                Label("Download", systemImage: "arrow.down.circle")
                             }
                         }
-
-                        Spacer()
-
-                        Text(formatDuration(track.duration))
-                            .font(DowntifyFont.caption.monospacedDigit())
-                            .foregroundColor(DowntifyColor.textTertiary)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(DowntifyColor.textSecondary)
+                            .frame(width: 32, height: 32)
+                            .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+
+                    Text(formatDuration(track.duration))
+                        .font(DowntifyFont.caption.monospacedDigit())
+                        .foregroundColor(DowntifyColor.textTertiary)
                 }
-                .buttonStyle(.plain)
                 .listRowBackground(Color.clear)
                 .swipeActions(edge: .trailing) {
                     if downloadManager.isDownloaded(trackId: track.id) {
@@ -198,6 +225,9 @@ public struct AlbumDetailView: View {
             }
         }
         .listStyle(.plain)
+        .safeAreaInset(edge: .bottom) {
+            Color.clear.frame(height: 84)
+        }
         .background(DowntifyColor.backgroundDark.ignoresSafeArea())
         .navigationTitle(album.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -208,7 +238,7 @@ public struct AlbumDetailView: View {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundColor(DowntifyColor.primary)
-                        .frame(width: 36, height: 36, alignment: .leading)
+                        .frame(width: 36, height: 36, alignment: .center)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
