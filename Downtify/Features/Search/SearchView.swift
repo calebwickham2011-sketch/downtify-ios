@@ -407,7 +407,9 @@ public struct SearchView: View {
                     // If no tracks returned, search catalog for album tracks
                     let searchRes = try? await DowntifyAPI.shared.searchCatalog(query: "\(album.artist) \(album.title)")
                     if let first = searchRes?.songs.first {
-                        playAndDownload(song: first)
+                        await MainActor.run {
+                            playAndDownload(song: first)
+                        }
                     }
                 }
             } catch {

@@ -3,6 +3,7 @@ import Combine
 import Foundation
 @preconcurrency import MediaPlayer
 import UIKit
+import UniformTypeIdentifiers
 
 // MARK: - Player State
 
@@ -43,9 +44,8 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
     private var player: AVPlayer = AVPlayer()
     private var timeObserverToken: Any?
     private var playerItemObserver: AnyCancellable?
-    private var statusObserver: NSKeyValueObservation?
-    private var rateObserver: NSKeyValueObservation?
-    private var durationObserver: NSKeyValueObservation?
+    private var playerDurationObserver: AnyCancellable?
+    private var activeResourceLoader: AuthenticatedAssetResourceLoader?
 
     // MARK: - Dependencies
     private let api = DowntifyAPI.shared
@@ -145,10 +145,11 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
     }
 
     public func seek(to time: Double) {
-        let cmTime = CMTime(seconds: time, preferredTimescale: 1000)
+        let safeTime = (time.isNaN || time.isInfinite) ? 0.0 : max(0.0, time)
+        let cmTime = CMTime(seconds: safeTime, preferredTimescale: 1000)
         player.seek(to: cmTime, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.currentTime = time
+                self?.currentTime = safeTime
                 self?.updateNowPlayingElapsedTime()
             }
         }
@@ -231,8 +232,13 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
         state = .loading
         currentTime = 0
 
+        // Reset duration cleanly to track metadata duration (or 0) before new item loads
+        duration = (!track.duration.isNaN && !track.duration.isInfinite && track.duration > 0) ? track.duration : 0
+
         // MARK: - Offline Playback Fallback
         if let localFileUrl = OfflineDownloadManager.shared.localAudioUrl(for: track.id) {
+            activeResourceLoader?.invalidate()
+            activeResourceLoader = nil
             let item = AVPlayerItem(url: localFileUrl)
             observePlayerItem(item, for: track)
             player.replaceCurrentItem(with: item)
@@ -248,10 +254,19 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
             return
         }
 
-        // Build authenticated asset
-        let headers: [String: String] = ["Authorization": "Bearer \(token)"]
-        let asset = AVURLAsset(url: streamURL, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
-        let item = AVPlayerItem(asset: asset)
+        // Build authenticated asset via AVAssetResourceLoaderDelegate (avoids private AVURLAssetHTTPHeaderFieldsKey)
+        activeResourceLoader?.invalidate()
+        let loader = AuthenticatedAssetResourceLoader(token: token)
+        activeResourceLoader = loader
+
+        let item: AVPlayerItem
+        if let customURL = AuthenticatedAssetResourceLoader.customSchemeURL(from: streamURL) {
+            let asset = AVURLAsset(url: customURL)
+            asset.resourceLoader.setDelegate(loader, queue: loader.delegateQueue)
+            item = AVPlayerItem(asset: asset)
+        } else {
+            item = AVPlayerItem(url: streamURL)
+        }
 
         // Observe item status and end of playback
         observePlayerItem(item, for: track)
@@ -269,10 +284,7 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
     private func observePlayerItem(_ item: AVPlayerItem, for track: Track) {
         // Cancel previous Combine subscriptions
         playerItemObserver?.cancel()
-        statusObserver?.invalidate()
-        statusObserver = nil
-        durationObserver?.invalidate()
-        durationObserver = nil
+        playerDurationObserver?.cancel()
 
         // Observe item status via Combine (thread-safe, no dangling KVO)
         playerItemObserver = item.publisher(for: \.status)
@@ -283,13 +295,23 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
                 case .readyToPlay:
                     let d = item.duration.seconds
                     self.state = .playing
-                    if !d.isNaN && d > 0 { self.duration = d }
+                    if !d.isNaN && !d.isInfinite && d > 0 { self.duration = d }
                     self.updateNowPlayingMetadata(for: track)
                 case .failed:
                     let msg = item.error?.localizedDescription ?? "Playback error"
                     self.state = .error(msg)
                 default:
                     break
+                }
+            }
+
+        playerDurationObserver = item.publisher(for: \.duration)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] cmDuration in
+                guard let self else { return }
+                let d = cmDuration.seconds
+                if !d.isNaN && !d.isInfinite && d > 0 {
+                    self.duration = d
                 }
             }
 
@@ -322,7 +344,7 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
             Task { @MainActor [weak self] in
                 guard let self, self.state == .playing else { return }
                 let secs = time.seconds
-                if !secs.isNaN {
+                if !secs.isNaN && !secs.isInfinite && secs >= 0 {
                     self.currentTime = secs
                     self.listenTracker.tick(elapsed: secs, duration: self.duration)
                     EpisodeProgressTracker.shared.tick(positionSeconds: secs)
@@ -429,7 +451,7 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
     // MARK: - MPNowPlayingInfoCenter
 
     private func updateNowPlayingMetadata(for track: Track) {
-        var info: [String: Any] = [
+        let info: [String: Any] = [
             MPMediaItemPropertyTitle: track.displayTitle,
             MPMediaItemPropertyArtist: track.displayArtist,
             MPMediaItemPropertyAlbumTitle: track.album,
@@ -483,5 +505,174 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+}
+
+// MARK: - AuthenticatedAssetResourceLoader
+
+/// Handles authenticated HTTP/HTTPS audio streaming for AVURLAsset without private APIs.
+/// Runs all delegate callbacks on a dedicated serial queue to remain Swift 6 concurrency safe.
+private final class AuthenticatedAssetResourceLoader: NSObject, AVAssetResourceLoaderDelegate, URLSessionDataDelegate, @unchecked Sendable {
+    let delegateQueue = DispatchQueue(label: "com.downtify.audio.resourceloader")
+
+    private static let customSchemePrefix = "downtify-"
+    private let token: String
+    private lazy var session: URLSession = {
+        let queue = OperationQueue()
+        queue.underlyingQueue = delegateQueue
+        queue.maxConcurrentOperationCount = 1
+        return URLSession(configuration: .default, delegate: self, delegateQueue: queue)
+    }()
+
+    private var pendingRequests: [Int: AVAssetResourceLoadingRequest] = [:]
+
+    init(token: String) {
+        self.token = token
+        super.init()
+    }
+
+    static func customSchemeURL(from url: URL) -> URL? {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let scheme = components.scheme,
+              scheme == "http" || scheme == "https" else {
+            return nil
+        }
+        components.scheme = customSchemePrefix + scheme
+        return components.url
+    }
+
+    private static func originalURL(from customURL: URL) -> URL? {
+        guard var components = URLComponents(url: customURL, resolvingAgainstBaseURL: false),
+              let scheme = components.scheme,
+              scheme.hasPrefix(customSchemePrefix) else {
+            return nil
+        }
+        components.scheme = String(scheme.dropFirst(customSchemePrefix.count))
+        return components.url
+    }
+
+    func invalidate() {
+        delegateQueue.async { [weak self] in
+            guard let self else { return }
+            for (_, req) in self.pendingRequests {
+                req.finishLoading(with: CancellationError())
+            }
+            self.pendingRequests.removeAll()
+            self.session.invalidateAndCancel()
+        }
+    }
+
+    // MARK: - AVAssetResourceLoaderDelegate
+
+    func resourceLoader(
+        _ resourceLoader: AVAssetResourceLoader,
+        shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest
+    ) -> Bool {
+        guard let customURL = loadingRequest.request.url,
+              let originalURL = Self.originalURL(from: customURL) else {
+            return false
+        }
+
+        var request = URLRequest(url: originalURL)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+        if let dataRequest = loadingRequest.dataRequest {
+            let offset = dataRequest.requestedOffset
+            if dataRequest.requestsAllDataToEndOfResource {
+                if offset > 0 {
+                    request.setValue("bytes=\(offset)-", forHTTPHeaderField: "Range")
+                }
+            } else {
+                let end = offset + Int64(dataRequest.requestedLength) - 1
+                if end >= offset {
+                    request.setValue("bytes=\(offset)-\(end)", forHTTPHeaderField: "Range")
+                }
+            }
+        }
+
+        let task = session.dataTask(with: request)
+        pendingRequests[task.taskIdentifier] = loadingRequest
+        task.resume()
+        return true
+    }
+
+    func resourceLoader(
+        _ resourceLoader: AVAssetResourceLoader,
+        didCancel loadingRequest: AVAssetResourceLoadingRequest
+    ) {
+        for (taskId, req) in pendingRequests where req === loadingRequest {
+            pendingRequests.removeValue(forKey: taskId)
+            session.getAllTasks { tasks in
+                tasks.first(where: { $0.taskIdentifier == taskId })?.cancel()
+            }
+            break
+        }
+    }
+
+    // MARK: - URLSessionDataDelegate
+
+    func urlSession(
+        _ session: URLSession,
+        dataTask: URLSessionDataTask,
+        didReceive response: URLResponse,
+        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+    ) {
+        guard let loadingRequest = pendingRequests[dataTask.taskIdentifier] else {
+            completionHandler(.cancel)
+            return
+        }
+
+        if let httpResponse = response as? HTTPURLResponse {
+            if httpResponse.statusCode >= 400 {
+                let error = NSError(
+                    domain: NSURLErrorDomain,
+                    code: httpResponse.statusCode,
+                    userInfo: [NSLocalizedDescriptionKey: "HTTP \(httpResponse.statusCode)"]
+                )
+                loadingRequest.finishLoading(with: error)
+                pendingRequests.removeValue(forKey: dataTask.taskIdentifier)
+                completionHandler(.cancel)
+                return
+            }
+
+            if let infoRequest = loadingRequest.contentInformationRequest {
+                if let mime = httpResponse.mimeType,
+                   let uti = UTType(mimeType: mime)?.identifier {
+                    infoRequest.contentType = uti
+                } else {
+                    infoRequest.contentType = UTType.mp3.identifier
+                }
+
+                // Prefer total length from Content-Range ("bytes 0-1/12345") when status is 206
+                var totalLength = httpResponse.expectedContentLength
+                if let contentRange = httpResponse.value(forHTTPHeaderField: "Content-Range"),
+                   let slashIdx = contentRange.lastIndex(of: "/"),
+                   let parsedTotal = Int64(contentRange[contentRange.index(after: slashIdx)...]) {
+                    totalLength = parsedTotal
+                }
+                if totalLength > 0 {
+                    infoRequest.contentLength = totalLength
+                }
+
+                let acceptRanges = httpResponse.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased()
+                infoRequest.isByteRangeAccessSupported = (httpResponse.statusCode == 206) || (acceptRanges == "bytes")
+            }
+        }
+
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard let loadingRequest = pendingRequests[dataTask.taskIdentifier] else { return }
+        loadingRequest.dataRequest?.respond(with: data)
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        guard let loadingRequest = pendingRequests.removeValue(forKey: task.taskIdentifier) else { return }
+        if let error {
+            loadingRequest.finishLoading(with: error)
+        } else {
+            loadingRequest.finishLoading()
+        }
     }
 }

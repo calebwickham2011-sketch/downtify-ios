@@ -794,16 +794,22 @@ public class DowntifyAPI {
     
     // MARK: - Media URLs
     private var streamCoverUrls: [String: URL] = [:]
+    private let streamCoverLock = NSLock()
     
     public func registerStreamCover(trackId: String, url: URL) {
+        streamCoverLock.lock()
         streamCoverUrls[trackId] = url
+        streamCoverLock.unlock()
     }
     
     public func coverUrl(trackId: String, size: Int = 300) -> URL? {
         if trackId.hasPrefix("http://") || trackId.hasPrefix("https://") {
             return URL(string: trackId)
         }
-        if let custom = streamCoverUrls[trackId] {
+        streamCoverLock.lock()
+        let custom = streamCoverUrls[trackId]
+        streamCoverLock.unlock()
+        if let custom {
             return custom
         }
         guard let session = sessionStore.session else { return nil }

@@ -103,10 +103,12 @@ public struct MiniPlayerView: View {
                 .overlay(alignment: .bottom) {
                     if player.duration > 0 {
                         GeometryReader { geo in
-                            let progress = min(max(player.currentTime / player.duration, 0), 1)
+                            let raw = player.currentTime / player.duration
+                            let progress = (raw.isNaN || raw.isInfinite) ? 0.0 : min(max(raw, 0.0), 1.0)
+                            let safeWidth = max(0, geo.size.width * CGFloat(progress))
                             Rectangle()
                                 .fill(DowntifyColor.primary)
-                                .frame(width: geo.size.width * CGFloat(progress), height: 2.5)
+                                .frame(width: safeWidth.isNaN || safeWidth.isInfinite ? 0 : safeWidth, height: 2.5)
                         }
                         .frame(height: 2.5)
                         .clipShape(

@@ -27,9 +27,9 @@ public struct WavySeekBar: View {
     
     private var effectiveProgress: Double {
         if isDragging {
-            return dragProgress
+            return (dragProgress.isNaN || dragProgress.isInfinite) ? 0 : min(max(dragProgress, 0), 1)
         }
-        guard duration > 0 else { return 0 }
+        guard duration > 0, !duration.isNaN, !duration.isInfinite, !currentTime.isNaN, !currentTime.isInfinite else { return 0 }
         return min(max(currentTime / duration, 0), 1)
     }
     
@@ -94,25 +94,33 @@ public struct WavySeekBar: View {
                         .fill(Color.white)
                         .frame(width: isDragging ? 18 : 12, height: isDragging ? 18 : 12)
                         .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
-                        .position(x: max(6, min(activeWidth, width - 6)), y: centerY)
+                        .position(x: max(6, min(activeWidth, max(6, width - 6))), y: centerY)
                         .animation(.spring(response: 0.25), value: isDragging)
                 }
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
+                            guard width > 0 else { return }
                             if !isDragging {
                                 isDragging = true
                                 let generator = UIImpactFeedbackGenerator(style: .light)
                                 generator.impactOccurred()
                             }
-                            let progress = min(max(value.location.x / width, 0), 1)
+                            let raw = value.location.x / width
+                            let progress = (raw.isNaN || raw.isInfinite) ? 0 : min(max(raw, 0), 1)
                             dragProgress = progress
                         }
                         .onEnded { value in
-                            let finalProgress = min(max(value.location.x / width, 0), 1)
+                            guard width > 0 else {
+                                isDragging = false
+                                return
+                            }
+                            let raw = value.location.x / width
+                            let finalProgress = (raw.isNaN || raw.isInfinite) ? 0 : min(max(raw, 0), 1)
                             isDragging = false
-                            let seekTarget = finalProgress * duration
+                            let safeDuration = (duration.isNaN || duration.isInfinite || duration < 0) ? 0 : duration
+                            let seekTarget = finalProgress * safeDuration
                             onSeek(seekTarget)
                             let generator = UIImpactFeedbackGenerator(style: .medium)
                             generator.impactOccurred()
