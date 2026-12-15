@@ -9,6 +9,7 @@ public enum TabDestination: Hashable {
 public struct ContentView: View {
     @ObservedObject var theme = ThemeManager.shared
     @ObservedObject private var player = AudioPlayerManager.shared
+    @ObservedObject private var library = LibraryService.shared
     @State private var selectedTab: TabDestination = .home
     @State private var isNowPlayingExpanded = false
 
@@ -68,6 +69,40 @@ public struct ContentView: View {
                     removal: .move(edge: .bottom).combined(with: .opacity)
                 ))
                 .zIndex(100)
+            }
+        }
+        .overlay(alignment: .top) {
+            if let errorMessage = library.errorMessage, !isNowPlayingExpanded {
+                HStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(.orange)
+                    Text(errorMessage)
+                        .font(DowntifyFont.caption)
+                        .foregroundColor(DowntifyColor.textPrimary)
+                        .lineLimit(2)
+                    Spacer(minLength: 4)
+                    Button("Retry") {
+                        Task { await library.refreshLibrary() }
+                    }
+                    .font(DowntifyFont.caption)
+                    .fontWeight(.semibold)
+                    .foregroundColor(DowntifyColor.primary)
+                    Button {
+                        library.clearError()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(DowntifyColor.textSecondary)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(DowntifyColor.surfaceRaised.opacity(0.96))
+                .cornerRadius(12)
+                .shadow(color: .black.opacity(0.35), radius: 8, x: 0, y: 4)
+                .padding(.horizontal, 14)
+                .padding(.top, 8)
+                .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .preferredColorScheme(.dark)

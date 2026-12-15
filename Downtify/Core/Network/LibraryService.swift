@@ -79,7 +79,7 @@ public class LibraryService: ObservableObject {
     public func refreshLibrary() async {
         guard !isLoading else { return }
         guard NetworkMonitor.shared.isConnected else {
-            // Offline: keep cached library data intact
+            self.errorMessage = "Offline — could not update library metadata."
             return
         }
         isLoading = true
@@ -102,9 +102,13 @@ public class LibraryService: ObservableObject {
             saveToDiskCache()
         } catch {
             self.isLoading = false
-            self.errorMessage = error.localizedDescription
+            self.errorMessage = "Failed to update library: \(error.localizedDescription)"
             print("LibraryService refresh error: \(error)")
         }
+    }
+
+    public func clearError() {
+        errorMessage = nil
     }
 
     // MARK: - Disk Cache

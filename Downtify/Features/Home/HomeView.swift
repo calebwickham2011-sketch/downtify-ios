@@ -13,7 +13,9 @@ public struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     // Header Greeting
-                    HStack {
+                    HStack(spacing: 12) {
+                        JellyfinTopLeftMenu()
+
                         VStack(alignment: .leading, spacing: 4) {
                             Text(greetingText)
                                 .font(DowntifyFont.hero)
@@ -174,13 +176,9 @@ public struct HomeView: View {
             .refreshable {
                 await library.refreshLibrary()
             }
-            .onAppear {
+            .task {
                 library.startLiveSync()
-                if library.tracks.isEmpty {
-                    Task {
-                        await library.refreshLibrary()
-                    }
-                }
+                await library.refreshLibrary()
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
