@@ -322,6 +322,8 @@ public struct LibraryView: View {
                             }
                         }
                         .foregroundColor(.red)
+                    } else {
+                        JellyfinTopLeftMenu()
                     }
                 }
 

@@ -7,12 +7,32 @@
     "-0.25s" : {
 
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%@ • Retention: %lld days" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ • Retention: %2$lld days"
+          }
+        }
+      }
+    },
+    "%@ • v%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ • v%2$@"
           }
         }
       }
@@ -37,6 +57,9 @@
 
     },
     "%lld items in Trash" : {
+
+    },
+    "%lld min" : {
 
     },
     "%lld ms" : {
@@ -1468,6 +1491,12 @@
         }
       }
     },
+    "Active Transcodes & Downloads" : {
+
+    },
+    "Address" : {
+
+    },
     "Album • %@" : {
 
     },
@@ -1843,6 +1872,18 @@
     "Artists You Might Like" : {
 
     },
+    "Audio" : {
+
+    },
+    "Audio Track" : {
+
+    },
+    "Audio Tracks (%lld)" : {
+
+    },
+    "Audio: %@" : {
+
+    },
     "Auth Mode" : {
 
     },
@@ -1974,6 +2015,9 @@
       }
     },
     "Change" : {
+
+    },
+    "Choose" : {
 
     },
     "Clear" : {
@@ -2580,7 +2624,13 @@
         }
       }
     },
+    "Connect Jellyfin Server" : {
+
+    },
     "Connect to Downtify" : {
+
+    },
+    "Connect to Jellyfin" : {
 
     },
     "Connect to Server" : {
@@ -3594,6 +3644,9 @@
         }
       }
     },
+    "Connected Server" : {
+
+    },
     "Connected to %@" : {
 
     },
@@ -3665,10 +3718,22 @@
         }
       }
     },
+    "Default Audio" : {
+
+    },
+    "Default Subtitle Mode" : {
+
+    },
+    "Default Subtitles" : {
+
+    },
     "Delete All Downloads" : {
 
     },
     "Deleted tracks appear here before being permanently purged." : {
+
+    },
+    "Detected Media Streams" : {
 
     },
     "Device Token" : {
@@ -5160,7 +5225,13 @@
     "Download Album" : {
 
     },
+    "Download H.264 to Files" : {
+
+    },
     "Download Playlist" : {
+
+    },
+    "Download Season (%lld Episodes)" : {
 
     },
     "Download songs and albums to listen when you're offline." : {
@@ -5226,6 +5297,12 @@
       }
     },
     "Downloaded Tracks" : {
+
+    },
+    "Downloading..." : {
+
+    },
+    "Downloading... (Tap to Cancel)" : {
 
     },
     "downloads_downloaded" : {
@@ -6830,6 +6907,16 @@
     "e.g. A1B2C3D4" : {
 
     },
+    "E%lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "E%1$lld · %2$@"
+          }
+        }
+      }
+    },
     "Edit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6933,6 +7020,15 @@
 
     },
     "Failed to load episodes" : {
+
+    },
+    "Files" : {
+
+    },
+    "Files App Destination" : {
+
+    },
+    "Files Folder" : {
 
     },
     "Filter trashed files..." : {
@@ -7912,6 +8008,21 @@
           }
         }
       }
+    },
+    "http://192.168.1.10:8096" : {
+
+    },
+    "Jellyfin Client" : {
+
+    },
+    "Jellyfin Downloads" : {
+
+    },
+    "Jellyfin Downloads (%lld)" : {
+
+    },
+    "Jellyfin Server Settings" : {
+
     },
     "Library" : {
       "extractionState" : "manual",
@@ -11074,6 +11185,9 @@
     "Maximum Offline Storage" : {
 
     },
+    "Menu" : {
+
+    },
     "minutes_short" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11131,6 +11245,9 @@
 
     },
     "More From Your Favorite Artists" : {
+
+    },
+    "Movies & TV episodes are saved directly for offline use in Files." : {
 
     },
     "Music Trash" : {
@@ -11490,6 +11607,9 @@
     "Next in Queue (%lld)" : {
 
     },
+    "No downloaded Jellyfin videos yet." : {
+
+    },
     "No Downloaded Music" : {
 
     },
@@ -11499,13 +11619,22 @@
     "No matching items" : {
 
     },
+    "No movies or shows found." : {
+
+    },
     "No Podcasts Subscribed" : {
+
+    },
+    "No stream metadata available." : {
 
     },
     "No tracks found on server" : {
 
     },
     "No upcoming tracks. Queue songs from your library, albums, or playlists." : {
+
+    },
+    "None" : {
 
     },
     "Not connected to a server" : {
@@ -15643,6 +15772,9 @@
         }
       }
     },
+    "Preferred Transcode Languages" : {
+
+    },
     "Pull down to refresh or check your music folders." : {
 
     },
@@ -15797,6 +15929,9 @@
     "Remove Downloads from Device" : {
 
     },
+    "Remove from Downloads" : {
+
+    },
     "Reset" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15856,6 +15991,9 @@
         }
       }
     },
+    "Reset to Default Folder" : {
+
+    },
     "Restore" : {
 
     },
@@ -15863,6 +16001,12 @@
 
     },
     "Retry" : {
+
+    },
+    "Saved in Files" : {
+
+    },
+    "Saved in Files (%lld)" : {
 
     },
     "Scan Web Pairing QR Code" : {
@@ -16191,6 +16335,9 @@
           }
         }
       }
+    },
+    "Search Jellyfin..." : {
+
     },
     "search_album_done" : {
       "extractionState" : "manual",
@@ -18315,7 +18462,19 @@
     "Searching server catalog..." : {
 
     },
+    "Season Language Defaults" : {
+
+    },
+    "Section" : {
+
+    },
     "See All" : {
+
+    },
+    "Server" : {
+
+    },
+    "Server URL" : {
 
     },
     "Settings" : {
@@ -22693,6 +22852,9 @@
     "Sign in or pair with your self-hosted music server" : {
 
     },
+    "Sign in to your Jellyfin server to browse media and download H.264 transcodes to the Files app." : {
+
+    },
     "Sign Out" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22751,6 +22913,9 @@
           }
         }
       }
+    },
+    "Sign Out of Jellyfin" : {
+
     },
     "sign_in_action" : {
       "extractionState" : "manual",
@@ -23465,6 +23630,9 @@
         }
       }
     },
+    "Signing In..." : {
+
+    },
     "similar_artist" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24145,7 +24313,25 @@
         }
       }
     },
+    "Subs: %@" : {
+
+    },
+    "Subs: None" : {
+
+    },
     "Subscribe to shows on your Downtify server to stream or download episodes." : {
+
+    },
+    "Subtitle Mode" : {
+
+    },
+    "Subtitle Track" : {
+
+    },
+    "Subtitle Tracks (%lld)" : {
+
+    },
+    "Subtitles" : {
 
     },
     "Suggested Albums" : {
@@ -24799,6 +24985,12 @@
         }
       }
     },
+    "Test Connection" : {
+
+    },
+    "Testing..." : {
+
+    },
     "This will disconnect from your current server and open the pairing screen." : {
 
     },
@@ -25293,6 +25485,9 @@
           }
         }
       }
+    },
+    "Transcode & Language Options" : {
+
     },
     "Trash is Empty" : {
 
@@ -27710,6 +27905,9 @@
           }
         }
       }
+    },
+    "User" : {
+
     },
     "Username" : {
 

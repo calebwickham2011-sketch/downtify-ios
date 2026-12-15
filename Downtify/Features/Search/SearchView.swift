@@ -81,6 +81,8 @@ public struct SearchView: View {
             VStack(spacing: 0) {
                 // Search Input Header
                 HStack(spacing: 10) {
+                    JellyfinTopLeftMenu()
+
                     Image(systemName: DowntifyIcons.search)
                         .foregroundColor(DowntifyColor.textSecondary)
                     

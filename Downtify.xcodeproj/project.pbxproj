@@ -71,6 +71,19 @@
 		88000001000000000000000C /* PodcastsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88000001000000000000000B /* PodcastsView.swift */; };
 		88000001000000000000000E /* PodcastShowDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88000001000000000000000D /* PodcastShowDetailView.swift */; };
 		880000010000000000000010 /* TrashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88000001000000000000000F /* TrashView.swift */; };
+		JF0000020000000000000001 /* JellyfinModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000001 /* JellyfinModels.swift */; };
+		JF0000020000000000000002 /* JellyfinSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000002 /* JellyfinSessionStore.swift */; };
+		JF0000020000000000000003 /* JellyfinAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000003 /* JellyfinAPI.swift */; };
+		JF0000020000000000000004 /* JellyfinConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000004 /* JellyfinConnectView.swift */; };
+		JF0000020000000000000005 /* JellyfinRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000005 /* JellyfinRootView.swift */; };
+		JF0000020000000000000006 /* JellyfinLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000006 /* JellyfinLibraryView.swift */; };
+		JF0000020000000000000007 /* JellyfinSeriesDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000007 /* JellyfinSeriesDetailView.swift */; };
+		JF0000020000000000000008 /* JellyfinItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000008 /* JellyfinItemDetailView.swift */; };
+		JF0000020000000000000009 /* JellyfinTranscodeBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF0000010000000000000009 /* JellyfinTranscodeBuilder.swift */; };
+		JF000002000000000000000A /* JellyfinDownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000A /* JellyfinDownloadManager.swift */; };
+		JF000002000000000000000B /* JellyfinDownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000B /* JellyfinDownloadsView.swift */; };
+		JF000002000000000000000C /* JellyfinHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000C /* JellyfinHomeView.swift */; };
+		JF000002000000000000000D /* JellyfinVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000D /* JellyfinVideoPlayerView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -140,6 +153,19 @@
 		88000001000000000000000B /* PodcastsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastsView.swift; sourceTree = "<group>"; };
 		88000001000000000000000D /* PodcastShowDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PodcastShowDetailView.swift; sourceTree = "<group>"; };
 		88000001000000000000000F /* TrashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrashView.swift; sourceTree = "<group>"; };
+		JF0000010000000000000001 /* JellyfinModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Core/Jellyfin/JellyfinModels.swift; sourceTree = "<group>"; };
+		JF0000010000000000000002 /* JellyfinSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Core/Jellyfin/JellyfinSessionStore.swift; sourceTree = "<group>"; };
+		JF0000010000000000000003 /* JellyfinAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Core/Jellyfin/JellyfinAPI.swift; sourceTree = "<group>"; };
+		JF0000010000000000000004 /* JellyfinConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinConnectView.swift; sourceTree = "<group>"; };
+		JF0000010000000000000005 /* JellyfinRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinRootView.swift; sourceTree = "<group>"; };
+		JF0000010000000000000006 /* JellyfinLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinLibraryView.swift; sourceTree = "<group>"; };
+		JF0000010000000000000007 /* JellyfinSeriesDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinSeriesDetailView.swift; sourceTree = "<group>"; };
+		JF0000010000000000000008 /* JellyfinItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinItemDetailView.swift; sourceTree = "<group>"; };
+		JF0000010000000000000009 /* JellyfinTranscodeBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Core/Jellyfin/JellyfinTranscodeBuilder.swift; sourceTree = "<group>"; };
+		JF000001000000000000000A /* JellyfinDownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Core/Jellyfin/JellyfinDownloadManager.swift; sourceTree = "<group>"; };
+		JF000001000000000000000B /* JellyfinDownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinDownloadsView.swift; sourceTree = "<group>"; };
+		JF000001000000000000000C /* JellyfinHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinHomeView.swift; sourceTree = "<group>"; };
+		JF000001000000000000000D /* JellyfinVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinVideoPlayerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -515,6 +541,19 @@
 				AA000001000000000000AA02 /* AlbumEntity.swift in Sources */,
 				AA000001000000000000AA04 /* ArtistEntity.swift in Sources */,
 				BB000001000000000000BB02 /* AudioPlayerManager.swift in Sources */,
+				JF0000020000000000000001 /* JellyfinModels.swift in Sources */,
+				JF0000020000000000000002 /* JellyfinSessionStore.swift in Sources */,
+				JF0000020000000000000003 /* JellyfinAPI.swift in Sources */,
+				JF0000020000000000000004 /* JellyfinConnectView.swift in Sources */,
+				JF0000020000000000000005 /* JellyfinRootView.swift in Sources */,
+				JF0000020000000000000006 /* JellyfinLibraryView.swift in Sources */,
+				JF0000020000000000000007 /* JellyfinSeriesDetailView.swift in Sources */,
+				JF0000020000000000000008 /* JellyfinItemDetailView.swift in Sources */,
+				JF0000020000000000000009 /* JellyfinTranscodeBuilder.swift in Sources */,
+				JF000002000000000000000A /* JellyfinDownloadManager.swift in Sources */,
+				JF000002000000000000000B /* JellyfinDownloadsView.swift in Sources */,
+				JF000002000000000000000C /* JellyfinHomeView.swift in Sources */,
+				JF000002000000000000000D /* JellyfinVideoPlayerView.swift in Sources */,
 				BB000001000000000000BB04 /* ListenTracker.swift in Sources */,
 				BB000001000000000000BB06 /* PlayerQueue.swift in Sources */,
 				ABE66DA20F755765A9646F06 /* PlaylistEntity.swift in Sources */,
