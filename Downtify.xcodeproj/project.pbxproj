@@ -84,6 +84,7 @@
 		JF000002000000000000000B /* JellyfinDownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000B /* JellyfinDownloadsView.swift */; };
 		JF000002000000000000000C /* JellyfinHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000C /* JellyfinHomeView.swift */; };
 		JF000002000000000000000D /* JellyfinVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000D /* JellyfinVideoPlayerView.swift */; };
+		JF000002000000000000000E /* ArtistDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = JF000001000000000000000E /* ArtistDetailView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -166,6 +167,7 @@
 		JF000001000000000000000B /* JellyfinDownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinDownloadsView.swift; sourceTree = "<group>"; };
 		JF000001000000000000000C /* JellyfinHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinHomeView.swift; sourceTree = "<group>"; };
 		JF000001000000000000000D /* JellyfinVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Jellyfin/JellyfinVideoPlayerView.swift; sourceTree = "<group>"; };
+		JF000001000000000000000E /* ArtistDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtify/Features/Library/ArtistDetailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -554,6 +556,7 @@
 				JF000002000000000000000B /* JellyfinDownloadsView.swift in Sources */,
 				JF000002000000000000000C /* JellyfinHomeView.swift in Sources */,
 				JF000002000000000000000D /* JellyfinVideoPlayerView.swift in Sources */,
+				JF000002000000000000000E /* ArtistDetailView.swift in Sources */,
 				BB000001000000000000BB04 /* ListenTracker.swift in Sources */,
 				BB000001000000000000BB06 /* PlayerQueue.swift in Sources */,
 				ABE66DA20F755765A9646F06 /* PlaylistEntity.swift in Sources */,

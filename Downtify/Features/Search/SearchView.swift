@@ -209,22 +209,29 @@ public struct SearchView: View {
                             if (selectedFilter == "All" || selectedFilter == "Artists") && !matchingArtists.isEmpty {
                                 SearchSectionHeader(title: "Artists (\(matchingArtists.count))")
                                 ForEach(matchingArtists) { artist in
-                                    HStack(spacing: 14) {
-                                        Circle()
-                                            .fill(DowntifyColor.surfaceRaised)
-                                            .frame(width: 44, height: 44)
-                                            .overlay(Image(systemName: "music.mic").foregroundColor(DowntifyColor.primary))
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(artist.name)
-                                                .font(DowntifyFont.bodyBold)
-                                                .foregroundColor(DowntifyColor.textPrimary)
-                                            Text("Artist • \(artist.tracks.count) tracks")
-                                                .font(DowntifyFont.caption)
-                                                .foregroundColor(DowntifyColor.textSecondary)
+                                    NavigationLink(destination: ArtistDetailView(artist: artist)) {
+                                        HStack(spacing: 14) {
+                                            Circle()
+                                                .fill(DowntifyColor.surfaceRaised)
+                                                .frame(width: 44, height: 44)
+                                                .overlay(Image(systemName: "music.mic").foregroundColor(DowntifyColor.primary))
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(artist.name)
+                                                    .font(DowntifyFont.bodyBold)
+                                                    .foregroundColor(DowntifyColor.textPrimary)
+                                                Text("Artist • \(artist.tracks.count) tracks")
+                                                    .font(DowntifyFont.caption)
+                                                    .foregroundColor(DowntifyColor.textSecondary)
+                                            }
+                                            Spacer()
+                                            Image(systemName: "chevron.right")
+                                                .font(.system(size: 13, weight: .semibold))
+                                                .foregroundColor(DowntifyColor.textTertiary)
                                         }
-                                        Spacer()
+                                        .padding(.horizontal, 16)
+                                        .contentShape(Rectangle())
                                     }
-                                    .padding(.horizontal, 16)
+                                    .buttonStyle(.plain)
                                 }
                             }
                             

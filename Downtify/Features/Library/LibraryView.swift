@@ -912,29 +912,33 @@ public struct LibraryArtistsView: View {
                         ForEach(groupedArtists, id: \.letter) { group in
                             Section {
                                 ForEach(group.items) { artist in
-                                    HStack(spacing: 14) {
-                                        let coverUrl = artist.coverTrackId.flatMap {
-                                            DowntifyAPI.shared.coverUrl(trackId: $0, size: 150)
+                                    NavigationLink(destination: ArtistDetailView(artist: artist)) {
+                                        HStack(spacing: 14) {
+                                            let coverUrl = artist.coverTrackId.flatMap {
+                                                DowntifyAPI.shared.coverUrl(trackId: $0, size: 150)
+                                            }
+                                            AuthenticatedArtworkImage(url: coverUrl, size: 56, cornerRadius: 28)
+
+                                            VStack(alignment: .leading, spacing: 4) {
+                                                Text(artist.name)
+                                                    .font(DowntifyFont.cardTitle)
+                                                    .foregroundColor(DowntifyColor.textPrimary)
+                                                Text("\(artist.albums.count) albums • \(artist.tracks.count) tracks")
+                                                    .font(DowntifyFont.cardSubtitle)
+                                                    .foregroundColor(DowntifyColor.textSecondary)
+                                            }
+
+                                            Spacer()
+
+                                            Image(systemName: "chevron.right")
+                                                .font(.system(size: 14, weight: .semibold))
+                                                .foregroundColor(DowntifyColor.textTertiary)
                                         }
-                                        AuthenticatedArtworkImage(url: coverUrl, size: 56, cornerRadius: 28)
-
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            Text(artist.name)
-                                                .font(DowntifyFont.cardTitle)
-                                                .foregroundColor(DowntifyColor.textPrimary)
-                                            Text("\(artist.albums.count) albums • \(artist.tracks.count) tracks")
-                                                .font(DowntifyFont.cardSubtitle)
-                                                .foregroundColor(DowntifyColor.textSecondary)
-                                        }
-
-                                        Spacer()
-
-                                        Image(systemName: "chevron.right")
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundColor(DowntifyColor.textTertiary)
+                                        .padding(.horizontal, 16)
+                                        .padding(.vertical, 6)
+                                        .contentShape(Rectangle())
                                     }
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 6)
+                                    .buttonStyle(.plain)
                                 }
                             } header: {
                                 Text(group.letter)
