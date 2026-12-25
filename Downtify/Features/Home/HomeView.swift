@@ -4,6 +4,7 @@ public struct HomeView: View {
     @ObservedObject var theme = ThemeManager.shared
     @ObservedObject var library = LibraryService.shared
     @ObservedObject var sessionStore = KeychainSessionStore.shared
+    @ObservedObject var player = AudioPlayerManager.shared
     @State private var showSettings = false
     
     public init() {}
@@ -84,6 +85,46 @@ public struct HomeView: View {
                         .padding(.horizontal, 16)
                     }
                     
+                    // Recently Played Tracks Carousel
+                    if !player.recentlyPlayed.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            SectionHeader(title: "Recently Played")
+
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 14) {
+                                    ForEach(Array(player.recentlyPlayed.prefix(15).enumerated()), id: \.element.id) { idx, track in
+                                        Button {
+                                            AudioPlayerManager.shared.play(queue: player.recentlyPlayed, startingAt: idx, context: "Recently Played")
+                                        } label: {
+                                            VStack(alignment: .leading, spacing: 8) {
+                                                let coverUrl = track.hasCover ? DowntifyAPI.shared.coverUrl(trackId: track.id, size: 300) : nil
+                                                AuthenticatedArtworkImage(
+                                                    url: coverUrl,
+                                                    size: 132,
+                                                    cornerRadius: DowntifyShape.coverRadius
+                                                )
+
+                                                Text(track.displayTitle)
+                                                    .font(DowntifyFont.cardTitle)
+                                                    .foregroundColor(DowntifyColor.textPrimary)
+                                                    .lineLimit(1)
+                                                    .frame(width: 132, alignment: .leading)
+
+                                                Text(track.displayArtist)
+                                                    .font(DowntifyFont.cardSubtitle)
+                                                    .foregroundColor(DowntifyColor.textSecondary)
+                                                    .lineLimit(1)
+                                                    .frame(width: 132, alignment: .leading)
+                                            }
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                            }
+                        }
+                    }
+
                     // Recently Added Albums Carousel
                     if !library.albums.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {

@@ -37,6 +37,9 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
     @Published public private(set) var repeatMode: RepeatMode = .off
     @Published public var volume: Float = 1.0
     @Published public var playbackContext: String = ""
+    @Published public private(set) var recentlyPlayed: [Track] = []
+
+    private let recentlyPlayedKey = "downtify_recently_played_tracks"
 
     public enum RepeatMode { case off, one, all }
 
@@ -56,6 +59,7 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
     // MARK: - Init
     private override init() {
         super.init()
+        loadRecentlyPlayed()
         configureAudioSession()
         configureRemoteCommands()
         observeInterruptions()
@@ -229,6 +233,7 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
         }
         let track = queue[queueIndex]
         currentTrack = track
+        recordRecentlyPlayed(track)
         state = .loading
         currentTime = 0
 
@@ -516,6 +521,28 @@ public final class AudioPlayerManager: NSObject, ObservableObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+
+    // MARK: - Recently Played Persistence
+
+    private func recordRecentlyPlayed(_ track: Track) {
+        var updated = recentlyPlayed.filter { $0.id != track.id }
+        updated.insert(track, at: 0)
+        if updated.count > 30 {
+            updated = Array(updated.prefix(30))
+        }
+        recentlyPlayed = updated
+        if let data = try? JSONEncoder().encode(updated) {
+            UserDefaults.standard.set(data, forKey: recentlyPlayedKey)
+        }
+    }
+
+    private func loadRecentlyPlayed() {
+        guard let data = UserDefaults.standard.data(forKey: recentlyPlayedKey),
+              let decoded = try? JSONDecoder().decode([Track].self, from: data) else {
+            return
+        }
+        recentlyPlayed = decoded
     }
 }
 

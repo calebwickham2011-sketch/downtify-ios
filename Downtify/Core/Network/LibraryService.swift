@@ -91,10 +91,11 @@ public class LibraryService: ObservableObject {
             async let fetchedLikes = api.fetchLikes()
             
             let (libResult, playlistsResult, likesResult) = try await (fetchedLibrary, fetchedPlaylists, fetchedLikes)
+            let cleanTracks = Self.filterHiddenTracks(libResult.tracks)
             
-            self.tracks = libResult.tracks
-            self.albums = LibraryGrouping.albums(from: libResult.tracks)
-            self.artists = LibraryGrouping.artists(from: libResult.tracks)
+            self.tracks = cleanTracks
+            self.albums = LibraryGrouping.albums(from: cleanTracks)
+            self.artists = LibraryGrouping.artists(from: cleanTracks)
             self.playlists = playlistsResult
             self.likedTrackIds = Set(likesResult)
             self.lastSyncDate = Date()
@@ -118,12 +119,25 @@ public class LibraryService: ObservableObject {
               let snapshot = try? JSONDecoder().decode(CachedLibrarySnapshot.self, from: data) else {
             return
         }
-        self.tracks = snapshot.tracks
-        self.albums = LibraryGrouping.albums(from: snapshot.tracks)
-        self.artists = LibraryGrouping.artists(from: snapshot.tracks)
+        let cleanTracks = Self.filterHiddenTracks(snapshot.tracks)
+        self.tracks = cleanTracks
+        self.albums = LibraryGrouping.albums(from: cleanTracks)
+        self.artists = LibraryGrouping.artists(from: cleanTracks)
         self.playlists = snapshot.playlists
         self.likedTrackIds = Set(snapshot.likedTrackIds)
         self.lastSyncDate = snapshot.lastSyncDate
+    }
+
+    private static func filterHiddenTracks(_ tracks: [Track]) -> [Track] {
+        tracks.filter { track in
+            let fileName = (track.file as NSString).lastPathComponent
+            return !track.displayTitle.hasPrefix("._")
+                && !track.title.hasPrefix("._")
+                && !track.displayArtist.hasPrefix("._")
+                && !track.artist.hasPrefix("._")
+                && !track.album.hasPrefix("._")
+                && !fileName.hasPrefix("._")
+        }
     }
 
     private func saveToDiskCache() {

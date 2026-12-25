@@ -97,6 +97,7 @@ public enum LibraryMenuItemType: String, CaseIterable, Codable, Identifiable {
     case albums        = "Albums"
     case tracks        = "Songs"
     case recentlyAdded = "Recently Added"
+    case recentlyPlayed = "Recently Played"
     case downloaded    = "Downloaded"
     case likedSongs    = "Liked Songs"
     case podcasts      = "Podcasts"
@@ -110,6 +111,7 @@ public enum LibraryMenuItemType: String, CaseIterable, Codable, Identifiable {
         case .albums: return "Albums"
         case .tracks: return "Songs"
         case .recentlyAdded: return "Recently Added"
+        case .recentlyPlayed: return "Recently Played"
         case .downloaded: return "Downloaded"
         case .likedSongs: return "Liked Songs"
         case .podcasts: return "Podcasts"
@@ -123,6 +125,7 @@ public enum LibraryMenuItemType: String, CaseIterable, Codable, Identifiable {
         case .albums: return "square.stack.fill"
         case .tracks: return "music.note"
         case .recentlyAdded: return "clock.fill"
+        case .recentlyPlayed: return "clock.arrow.circlepath"
         case .downloaded: return "arrow.down.circle.fill"
         case .likedSongs: return "heart.fill"
         case .podcasts: return "antenna.radiowaves.left.and.right"
@@ -136,6 +139,7 @@ public enum LibraryMenuItemType: String, CaseIterable, Codable, Identifiable {
         case .albums: return .orange
         case .tracks: return .teal
         case .recentlyAdded: return .purple
+        case .recentlyPlayed: return .mint
         case .downloaded: return .green
         case .likedSongs: return .red
         case .podcasts: return .indigo
@@ -195,6 +199,7 @@ public final class LibraryPreferences: ObservableObject {
             LibraryMenuOption(type: .albums, isEnabled: true),
             LibraryMenuOption(type: .tracks, isEnabled: true),
             LibraryMenuOption(type: .recentlyAdded, isEnabled: true),
+            LibraryMenuOption(type: .recentlyPlayed, isEnabled: true),
             LibraryMenuOption(type: .downloaded, isEnabled: true),
             LibraryMenuOption(type: .likedSongs, isEnabled: true),
             LibraryMenuOption(type: .podcasts, isEnabled: true),
@@ -491,6 +496,7 @@ public struct LibraryView: View {
             case .albums: return library.albums.count
             case .tracks: return library.tracks.count
             case .recentlyAdded: return library.tracks.count
+            case .recentlyPlayed: return AudioPlayerManager.shared.recentlyPlayed.count
             case .downloaded: return downloadManager.downloadedTrackIds.count
             case .likedSongs: return library.likedTrackIds.count
             case .podcasts: return 0
@@ -512,6 +518,7 @@ public struct LibraryView: View {
         case .albums:        LibraryAlbumsView()
         case .tracks:        LibraryTracksView()
         case .recentlyAdded: LibraryRecentlyAddedView()
+        case .recentlyPlayed: LibraryRecentlyPlayedView()
         case .downloaded:    LibraryDownloadedView()
         case .likedSongs:    LibraryLikedSongsView()
         case .podcasts:      LibraryPodcastsSubmenuView()
@@ -1257,5 +1264,74 @@ public struct LibraryPodcastsSubmenuView: View {
                     CustomSubmenuBackButton()
                 }
             }
+    }
+}
+
+// MARK: - SUBMENU: Recently Played (Back Button "<")
+public struct LibraryRecentlyPlayedView: View {
+    @ObservedObject private var player = AudioPlayerManager.shared
+    @ObservedObject private var theme = ThemeManager.shared
+
+    public init() {}
+
+    public var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 10) {
+                if player.recentlyPlayed.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.system(size: 40))
+                            .foregroundColor(DowntifyColor.textTertiary)
+                        Text("No recently played songs")
+                            .font(DowntifyFont.body)
+                            .foregroundColor(DowntifyColor.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 60)
+                } else {
+                    ForEach(Array(player.recentlyPlayed.enumerated()), id: \.element.id) { idx, track in
+                        Button {
+                            AudioPlayerManager.shared.play(queue: player.recentlyPlayed, startingAt: idx, context: "Recently Played")
+                        } label: {
+                            HStack(spacing: 12) {
+                                let coverUrl = track.hasCover ? DowntifyAPI.shared.coverUrl(trackId: track.id, size: 120) : nil
+                                AuthenticatedArtworkImage(url: coverUrl, size: 52, cornerRadius: DowntifyShape.coverRadius)
+
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(track.displayTitle)
+                                        .font(DowntifyFont.cardTitle)
+                                        .foregroundColor(
+                                            player.currentTrack?.id == track.id
+                                                ? DowntifyColor.primary
+                                                : DowntifyColor.textPrimary
+                                        )
+                                        .lineLimit(1)
+                                    Text(track.displayArtist)
+                                        .font(DowntifyFont.cardSubtitle)
+                                        .foregroundColor(DowntifyColor.textSecondary)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 4)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                Spacer(minLength: 90)
+            }
+            .padding(.top, 8)
+        }
+        .background(theme.currentBackground.ignoresSafeArea())
+        .navigationTitle("Recently Played")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                CustomSubmenuBackButton()
+            }
+        }
     }
 }

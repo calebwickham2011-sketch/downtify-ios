@@ -60,24 +60,34 @@ public struct AlbumDetailView: View {
                     Button {
                         AudioPlayerManager.shared.play(queue: tracks.shuffled(), startingAt: 0, context: "Playing from album")
                     } label: {
-                        Label("Shuffle", systemImage: "shuffle")
-                            .font(DowntifyFont.cardTitle)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(DowntifyColor.surfaceRaised)
-                            .cornerRadius(10)
+                        HStack(spacing: 6) {
+                            Image(systemName: "shuffle")
+                            Text("Shuffle")
+                        }
+                        .font(DowntifyFont.cardTitle)
+                        .foregroundColor(DowntifyColor.textPrimary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(DowntifyColor.surfaceRaised)
+                        .cornerRadius(10)
                     }
+                    .buttonStyle(.plain)
                     
                     Button {
                         AudioPlayerManager.shared.play(queue: tracks, startingAt: 0, context: "Playing from album")
                     } label: {
-                        Label("Play All", systemImage: "play.fill")
-                            .font(DowntifyFont.cardTitle)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(DowntifyColor.primary)
-                            .cornerRadius(10)
+                        HStack(spacing: 6) {
+                            Image(systemName: "play.fill")
+                            Text("Play All")
+                        }
+                        .font(DowntifyFont.cardTitle)
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(DowntifyColor.primary)
+                        .cornerRadius(10)
                     }
+                    .buttonStyle(.plain)
                     
                     // Download Album Toggle Button
                     Button {
