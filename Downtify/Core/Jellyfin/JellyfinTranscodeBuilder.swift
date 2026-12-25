@@ -268,16 +268,26 @@ public enum JellyfinTranscodeBuilder {
         let audioCodec = (quality == .transcodeH264AAC) ? "aac" : "aac,ac3,eac3"
 
         var query: [URLQueryItem] = [
+            URLQueryItem(name: "Static", value: "false"),
             URLQueryItem(name: "DeviceId", value: session.deviceId),
             URLQueryItem(name: "PlaySessionId", value: playSessionId),
             URLQueryItem(name: "api_key", value: session.accessToken),
             URLQueryItem(name: "VideoCodec", value: videoCodec),
             URLQueryItem(name: "AudioCodec", value: audioCodec),
-            URLQueryItem(name: "SegmentContainer", value: "ts")
+            URLQueryItem(name: "SegmentContainer", value: "ts"),
+            URLQueryItem(name: "TranscodingContainer", value: "ts"),
+            URLQueryItem(name: "BreakOnNonKeyFrames", value: "true")
         ]
         if quality == .transcodeH264AAC {
+            query.append(URLQueryItem(name: "AllowVideoStreamCopy", value: "false"))
+            query.append(URLQueryItem(name: "AllowAudioStreamCopy", value: "false"))
+            query.append(URLQueryItem(name: "RequireAvc", value: "true"))
             query.append(URLQueryItem(name: "Profile", value: "high"))
             query.append(URLQueryItem(name: "MaxVideoBitDepth", value: "8"))
+            query.append(URLQueryItem(name: "VideoBitRate", value: "8000000"))
+            query.append(URLQueryItem(name: "MaxStreamingBitrate", value: "8000000"))
+            query.append(URLQueryItem(name: "AudioBitRate", value: "192000"))
+            query.append(URLQueryItem(name: "TranscodingMaxAudioChannels", value: "2"))
         }
         if let sourceId = source?.id {
             query.append(URLQueryItem(name: "MediaSourceId", value: sourceId))
@@ -287,6 +297,8 @@ public enum JellyfinTranscodeBuilder {
         }
         if let sub = subtitleStream {
             query.append(URLQueryItem(name: "SubtitleStreamIndex", value: "\(sub.index)"))
+            let method = isBitmapSubtitle(sub) ? "Encode" : "Hls"
+            query.append(URLQueryItem(name: "SubtitleMethod", value: method))
         }
         if let maxBitrate = quality.maxBitrate {
             query.append(URLQueryItem(name: "VideoBitRate", value: "\(maxBitrate)"))
